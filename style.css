@@ -2454,6 +2454,212 @@ img, picture {
 }
 
 /* --------------------------------------------------------------------------
+   Visual polish pass (Dec 2026)
+   Layout rhythm, stronger hierarchy and restrained motion.
+   No content or colour-family changes: same tokens, same copy.
+   -------------------------------------------------------------------------- */
+
+/* 1. Header: keep the wordmark on one line and let the nav breathe ---------- */
+.nav-container { max-width: 1240px; }
+.brand-logo { flex-shrink: 0; }
+.logo-name,
+.logo-sub { white-space: nowrap; }
+.nav-menu { flex: 1 1 auto; justify-content: center; min-width: 0; }
+.nav-list { gap: clamp(0.85rem, 1.5vw, 1.5rem); flex-wrap: nowrap; }
+.nav-actions { flex-shrink: 0; }
+
+@media (max-width: 1200px) {
+  .nav-preview-btn { display: none; }
+  .nav-list { gap: 0.9rem; }
+  .nav-link { font-size: 0.9rem; }
+}
+@media (max-width: 1100px) {
+  .nav-list { gap: 0.7rem; }
+  .nav-link { font-size: 0.85rem; }
+  .nav-actions { gap: 0.45rem; }
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--transition-normal);
+}
+.nav-link:hover::after,
+.nav-link.active::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 6px 24px -12px rgba(15, 23, 42, 0.28);
+  border-bottom-color: transparent;
+}
+
+/* 2. Section rhythm -------------------------------------------------------- */
+.section { padding: clamp(3.5rem, 5vw, 4.75rem) 0; }
+.section-header { margin-bottom: clamp(2.25rem, 4vw, 3.25rem); }
+
+main > .section:nth-of-type(even) {
+  background: linear-gradient(180deg, rgba(15, 118, 110, 0.035), rgba(2, 132, 199, 0.02));
+}
+[data-theme="dark"] main > .section:nth-of-type(even) {
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.05), rgba(56, 189, 248, 0.02));
+}
+
+.title-underline {
+  transform-origin: center;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal:not(.revealed) .title-underline { transform: scaleX(0); }
+
+/* 3. Cards: one consistent lift + accent edge ------------------------------ */
+.about-card,
+.education-card {
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal),
+    border-color var(--transition-normal);
+}
+.about-card:hover,
+.education-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-border);
+}
+
+/* 4. Stat cards: numbers read as the headline they are --------------------- */
+.stat-num {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.stat-card .stat-num .counter {
+  color: var(--color-primary);
+  font-size: 1.25rem;
+}
+
+/* 5. Buttons: a little more life on the primary action --------------------- */
+.btn-primary {
+  background-image: linear-gradient(135deg, var(--color-primary), var(--color-primary) 55%, var(--color-accent));
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal),
+    background-position var(--transition-smooth);
+}
+.btn-primary:hover { background-position: 100% 50%; }
+.btn-outline:hover { border-color: var(--color-primary-border); background: var(--color-primary-subtle); }
+
+/* 6. Connect row reads as a deliberate cluster ----------------------------- */
+.hero-socials { gap: 0.5rem; }
+.hero-socials .social-btn,
+.hero-socials a {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--color-surface-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast), background var(--transition-fast);
+}
+.hero-socials .social-btn:hover,
+.hero-socials a:hover {
+  transform: translateY(-2px);
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-subtle);
+}
+
+/* 7. Certifications: a denser, calmer grid on wide screens ----------------- */
+.cert-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+}
+.cert-tag,
+.cert-preview-badge { white-space: nowrap; }
+
+@media (min-width: 1240px) {
+  .cert-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+  .cert-thumb-wrap { height: 132px; }
+  .cert-card { border-left: 3px solid transparent; }
+  .cert-card:hover { border-left-color: var(--color-primary); }
+  .cert-tag { font-size: 0.625rem; letter-spacing: 0.03em; padding: 0.18rem 0.5rem; }
+  .cert-preview-badge { font-size: 0.625rem; }
+  .cert-title { font-size: 1.0625rem; }
+}
+
+/* 8. Focus states, keyboard first ----------------------------------------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* 9. Small screens -------------------------------------------------------- */
+@media (max-width: 540px) {
+  .section { padding: 3rem 0; }
+  .hero-actions { gap: 0.65rem; }
+  .hero-actions .btn { width: 100%; }
+  .cert-search input { font-size: 0.9rem; }
+  .cert-grid { gap: 1.1rem; }
+  .cert-thumb-wrap { height: 148px; }
+  .stat-card { padding: 1.25rem; }
+}
+
+/* 9b. Print: the PDF is a document, not a web page ------------------------- */
+@media print {
+  main > .section:nth-of-type(even) { background: none !important; }
+  .title-underline,
+  .reveal:not(.revealed) .title-underline { transform: none !important; }
+  .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .cert-card { break-inside: avoid; border-left: 0 !important; }
+  .cert-thumb-wrap { height: 110px !important; }
+}
+
+/* 10. Motion preferences: everything still, everything visible ------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  .reveal:not(.revealed) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .title-underline,
+  .reveal:not(.revealed) .title-underline { transform: none !important; }
+  .btn-primary:hover,
+  .about-card:hover,
+  .education-card:hover,
+  .cert-card:hover,
+  .hero-socials a:hover { transform: none !important; }
+}
+
+/* --------------------------------------------------------------------------
    Print Stylesheet (@media print)
    Clean, paper-optimized CV matching hospital/academic standards
    -------------------------------------------------------------------------- */
@@ -2563,4 +2769,120 @@ img, picture {
     color: #000000 !important;
     text-decoration: underline !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Print layout refinements (Dec 2026)
+   The printed PDF is a CV document: dense, text-first, no scanned thumbnails.
+   -------------------------------------------------------------------------- */
+@media print {
+  .cert-thumb-wrap,
+  .cert-thumb-overlay,
+  .cert-preview-badge,
+  .cert-card-footer,
+  .cert-doc-watermark,
+  .cert-tag,
+  .cert-counter-status,
+  .cert-controls,
+  .skills-grid .skill-icon,
+  .honor-badge,
+  .lang-code,
+  .lang-arabic-sample {
+    display: none !important;
+  }
+
+  .section { padding: 0.55rem 0 !important; }
+  .section-header { margin: 0 0 5pt 0 !important; text-align: left !important; }
+  .section-tag { display: none !important; }
+  .section-subtitle { font-size: 9pt !important; }
+
+  .hero-section { padding: 0 0 0.3rem 0 !important; }
+  .badge-status { display: none !important; }
+  .hero-tagline { font-size: 9.5pt !important; }
+  .hero-meta-list { font-size: 9pt !important; }
+
+  .cert-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.15rem 1.2rem !important;
+  }
+  .cert-card { padding: 0.1rem 0 !important; }
+  .cert-card-body { padding: 0 !important; }
+  .cert-title { font-size: 9.5pt !important; margin: 0 !important; }
+  .cert-issuer { font-size: 8.5pt !important; margin: 0 !important; }
+
+  .skills-grid,
+  .education-grid,
+  .honors-grid,
+  .languages-grid,
+  .contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.3rem 1.2rem !important;
+  }
+  .skill-card,
+  .honor-card,
+  .lang-card { padding: 0.1rem 0 !important; }
+  .skill-title,
+  .honor-title,
+  .lang-name { font-size: 9.5pt !important; margin: 0 !important; }
+  .skill-desc,
+  .honor-issuer,
+  .lang-desc { font-size: 8.5pt !important; }
+
+  .timeline-item { break-inside: avoid; }
+  .cert-card,
+  .skill-card,
+  .honor-card,
+  .lang-card,
+  .contact-card { break-inside: avoid; }
+}
+
+@media print {
+  /* stats read as a line of figures, not as cards */
+  .hero-socials,
+  .socials-label,
+  .competencies-list,
+  .about-card .competency-tag { display: none !important; }
+
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.2rem 1rem !important;
+    margin-top: 4pt !important;
+  }
+  .stat-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0.1rem 0 !important;
+    background: transparent !important;
+    gap: 0.15rem !important;
+  }
+  .stat-icon-wrap { display: none !important; }
+  .stat-num { font-size: 9.5pt !important; }
+  .stat-desc { font-size: 8.5pt !important; }
+
+  .hero-container { text-align: left !important; }
+  .badge-status { display: none !important; }
+  .about-grid { display: block !important; }
+}
+
+@media print {
+  .experience-section,
+  .cert-section,
+  .skills-section,
+  .honors-section { page-break-inside: auto !important; }
+
+  .hero-tagline,
+  .hero-meta-list {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    text-align: left !important;
+  }
+  .section { padding: 0.45rem 0 !important; }
+  .hero-title { margin-bottom: 1pt !important; }
+}
+
+@media print {
+  body { font-size: 10pt !important; line-height: 1.35 !important; }
+  .timeline-card { padding: 0.35rem 0 !important; }
+  .timeline-item { margin-bottom: 0.4rem !important; }
+  .cert-card, .skill-card, .honor-card, .lang-card { margin-bottom: 0.15rem !important; }
 }
