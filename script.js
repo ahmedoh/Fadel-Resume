@@ -7,6 +7,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initNavigation();
+  initHeaderElevation();
   initProgressBar();
   initScrollReveal();
   initAnimatedCounters();
@@ -77,11 +78,39 @@ function initProgressBar() {
 }
 
 /* --------------------------------------------------------------------------
+   Header Elevation On Scroll
+   -------------------------------------------------------------------------- */
+function initHeaderElevation() {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+
+  let ticking = false;
+  const update = () => {
+    header.classList.toggle('is-scrolled', window.scrollY > 8);
+    ticking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+
+  update();
+}
+
+/* --------------------------------------------------------------------------
    Scroll Reveal Animations
    -------------------------------------------------------------------------- */
 function initScrollReveal() {
   const revealElements = document.querySelectorAll('.reveal');
   if (!revealElements.length) return;
+
+  if (!('IntersectionObserver' in window)) {
+    revealElements.forEach((el) => el.classList.add('revealed'));
+    return;
+  }
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
