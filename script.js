@@ -5,6 +5,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initCvPdf();
   initTheme();
   initNavigation();
   initHeaderElevation();
@@ -261,7 +262,7 @@ function initModals() {
   // PDF Preview Modal
   function openPdfModal() {
     if (!pdfIframe.getAttribute('src')) {
-      pdfIframe.setAttribute('src', 'assets/cv-ahmed-fadel.pdf');
+      pdfIframe.setAttribute('src', cvPdfObjectUrl || 'about:blank');
     }
     openModal(pdfModal);
   }
@@ -597,5 +598,28 @@ function initFooterYear() {
   const yearEl = document.getElementById('current-year');
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+}
+
+/* --------------------------------------------------------------------------
+   CV PDF: embedded base64 decoded to a blob URL (no binary file on the site)
+   -------------------------------------------------------------------------- */
+let cvPdfObjectUrl = null;
+
+function initCvPdf() {
+  const links = document.querySelectorAll('[data-cv-pdf]');
+  const b64 = (typeof window.CV_PDF_BASE64 === 'string') ? window.CV_PDF_BASE64.trim() : '';
+  if (!links.length || !b64) return;
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    cvPdfObjectUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    links.forEach((a) => {
+      a.setAttribute('href', cvPdfObjectUrl);
+      a.setAttribute('download', 'Ahmed-Fadel-CV-2026.pdf');
+    });
+  } catch (err) {
+    /* leave the links inert rather than serving a stale file */
   }
 }
